@@ -36,6 +36,9 @@ if (!is_array($baselineStock) || !$baselineStock) {
 try {
     seeder_log('Mengosongkan tabel transaksi dan mereset stok ke baseline...');
     seeder_reset_transactions($pdo, $baselineStock);
+    // Reset kapasitas: default 999, JB0034 diberi 800 agar dashboard mendemokan peringatan overstock setelah seeder.
+    $pdo->exec('UPDATE barang SET stok_maksimal = 999');
+    $pdo->exec("UPDATE barang SET stok_maksimal = 800 WHERE id_barang = 'JB0034'");
 
     $today = new DateTimeImmutable('today');
 

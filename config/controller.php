@@ -55,6 +55,32 @@ function updatePOStatusAfterBMApproval(PDO $pdo, int $id_bm): void {
 }
 // ===== END HELPER FUNCTIONS =====
 
+/**
+ * Mengembalikan pesan peringatan bila stok barang melebihi stok_maksimal.
+ * Jika $idBarang diisi, hanya cek barang tersebut.
+ */
+function overstockWarning(PDO $pdo, array $idBarang = []): string {
+    $sql = "SELECT id_barang, stok, stok_maksimal FROM barang WHERE stok > stok_maksimal";
+    $params = [];
+    if ($idBarang) {
+        $placeholders = implode(',', array_fill(0, count($idBarang), '?'));
+        $sql .= " AND id_barang IN ({$placeholders})";
+        $params = array_values($idBarang);
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) {
+        return '';
+    }
+
+    $items = [];
+    foreach ($rows as $row) {
+        $items[] = "{$row['id_barang']} ({$row['stok']}/{$row['stok_maksimal']})";
+    }
+    return ' Peringatan stok melebihi kapasitas: ' . implode(', ', $items) . '.';
+}
+
 // === HANDLER APPROVAL VIA POST (EARLY, AGAR TIDAK TERLEWAT) ===
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['workflow_action'])) {
     $action = $_POST['workflow_action']; // approve | decline
@@ -114,13 +140,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['workflow_action'])) {
                 $stmt_details->execute([$id]);
                 $rows = $stmt_details->fetchAll(PDO::FETCH_ASSOC);
                 $stmt_up = $pdo->prepare("UPDATE barang SET stok = stok + ? WHERE id_barang = ?");
+                $idBarangUpdate = [];
                 foreach ($rows as $r) {
                     $stmt_up->execute([$r['jumlah_masuk'], $r['id_barang']]);
+                    $idBarangUpdate[] = $r['id_barang'];
                 }
 
                 // PANGGIL HELPER UNTUK UPDATE STATUS PO
                 updatePOStatusAfterBMApproval($pdo, $id);
-                $_SESSION['notification'] = ['type' => 'success', 'message' => 'Barang Masuk disetujui & stok diperbarui.'];
+                $overstock = overstockWarning($pdo, $idBarangUpdate);
+                $_SESSION['notification'] = [
+                    'type' => $overstock ? 'warning' : 'success',
+                    'message' => 'Barang Masuk disetujui & stok diperbarui.' . $overstock,
+                ];
             } elseif ($type === 'bk') {
                 // Kurangi stok BARU di saat approval
                 $stmt_items = $pdo->prepare("SELECT id_barang, jumlah_keluar FROM barang_keluar_detail WHERE id_bk = ?");
@@ -216,7 +248,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $id_barang = $_POST['id_barang'];
         $nama_barang = $_POST['nama_barang'];
         $merek = $_POST['merek'];
-        $stok = $_POST['stok'];
+        $stok = (int) ($_POST['stok'] ?? 0);
+        $stok_maksimal = (int) ($_POST['stok_maksimal'] ?? 999);
         $lokasi = $_POST['lokasi'];
         $satuan = !empty($_POST['satuan']) ? $_POST['satuan'] : 'PCS';
         $id_supplier = !empty($_POST['id_supplier']) ? $_POST['id_supplier'] : null;
@@ -235,6 +268,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         // Memulai transaksi database untuk memastikan semua operasi (data & gambar) berhasil
         $pdo->beginTransaction();
         try {
+            if ($stok < 0) {
+                throw new Exception('Stok tidak boleh negatif.');
+            }
+            if ($stok_maksimal < 1) {
+                throw new Exception('Kapasitas maksimal minimal 1.');
+            }
             if ($action === 'tambah') {
                 $stmt_check = $pdo->prepare("SELECT COUNT(*) FROM barang WHERE id_barang = ?");
                 $stmt_check->execute([$id_barang]);
@@ -242,27 +281,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     throw new Exception('Gagal! ID Barang sudah ada.');
                 }
                 if ($can_view_price) {
-                    $sql = "INSERT INTO barang (id_barang, nama_barang, merek, stok, lokasi, id_supplier, satuan, harga) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    $sql = "INSERT INTO barang (id_barang, nama_barang, merek, stok, stok_maksimal, lokasi, id_supplier, satuan, harga) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
                     $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$id_barang, $nama_barang, $merek, $stok, $lokasi, $id_supplier, $satuan, $harga]);
+                    $stmt->execute([$id_barang, $nama_barang, $merek, $stok, $stok_maksimal, $lokasi, $id_supplier, $satuan, $harga]);
                 } else {
-                    $sql = "INSERT INTO barang (id_barang, nama_barang, merek, stok, lokasi, id_supplier, satuan) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                    $sql = "INSERT INTO barang (id_barang, nama_barang, merek, stok, stok_maksimal, lokasi, id_supplier, satuan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
                     $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$id_barang, $nama_barang, $merek, $stok, $lokasi, $id_supplier, $satuan]);
+                    $stmt->execute([$id_barang, $nama_barang, $merek, $stok, $stok_maksimal, $lokasi, $id_supplier, $satuan]);
                 }
-                $_SESSION['notification'] = ['type' => 'success', 'message' => 'Data barang berhasil ditambahkan.'];
+                $overstock = overstockWarning($pdo, [$id_barang]);
+                $_SESSION['notification'] = [
+                    'type' => $overstock ? 'warning' : 'success',
+                    'message' => 'Data barang berhasil ditambahkan.' . $overstock,
+                ];
 
             } elseif ($action === 'edit') {
                 if ($can_view_price) {
-                    $sql = "UPDATE barang SET nama_barang = ?, merek = ?, stok = ?, lokasi = ?, id_supplier = ?, satuan = ?, harga = ? WHERE id_barang = ?";
+                    $sql = "UPDATE barang SET nama_barang = ?, merek = ?, stok = ?, stok_maksimal = ?, lokasi = ?, id_supplier = ?, satuan = ?, harga = ? WHERE id_barang = ?";
                     $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$nama_barang, $merek, $stok, $lokasi, $id_supplier, $satuan, $harga, $id_barang]);
+                    $stmt->execute([$nama_barang, $merek, $stok, $stok_maksimal, $lokasi, $id_supplier, $satuan, $harga, $id_barang]);
                 } else {
-                    $sql = "UPDATE barang SET nama_barang = ?, merek = ?, stok = ?, lokasi = ?, id_supplier = ?, satuan = ? WHERE id_barang = ?";
+                    $sql = "UPDATE barang SET nama_barang = ?, merek = ?, stok = ?, stok_maksimal = ?, lokasi = ?, id_supplier = ?, satuan = ? WHERE id_barang = ?";
                     $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$nama_barang, $merek, $stok, $lokasi, $id_supplier, $satuan, $id_barang]);
+                    $stmt->execute([$nama_barang, $merek, $stok, $stok_maksimal, $lokasi, $id_supplier, $satuan, $id_barang]);
                 }
-                $_SESSION['notification'] = ['type' => 'success', 'message' => 'Data barang berhasil diperbarui.'];
+                $overstock = overstockWarning($pdo, [$id_barang]);
+                $_SESSION['notification'] = [
+                    'type' => $overstock ? 'warning' : 'success',
+                    'message' => 'Data barang berhasil diperbarui.' . $overstock,
+                ];
 
                 if (isset($_POST['hapus_gambar'])) {
                     foreach ($_POST['hapus_gambar'] as $id_gambar_hapus) {

@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("id_supplier").value =
           button.dataset.supplier || "";
         document.getElementById("stok").value = button.dataset.stok;
+        document.getElementById("stok_maksimal").value = button.dataset.kapasitas || "999";
         document.getElementById("satuan").value =
           button.dataset.satuan || "PCS";
         document.getElementById("lokasi").value = button.dataset.lokasi;

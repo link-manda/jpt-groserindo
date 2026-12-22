@@ -25,12 +25,16 @@ $critical_stock_count = $stmt_critical_stock->fetchColumn();
 // Data barang stok sedikit
 $stmt_stok_sedikit = $pdo->query("SELECT * FROM barang WHERE stok < 30 ORDER BY stok ASC LIMIT 10");
 $barang_stok_sedikit = $stmt_stok_sedikit->fetchAll(PDO::FETCH_ASSOC);
+
+// Data barang melebihi kapasitas maksimal
+$overstock_count = (int) $pdo->query("SELECT COUNT(*) FROM barang WHERE stok > stok_maksimal")->fetchColumn();
+$barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal ORDER BY (stok - stok_maksimal) DESC, stok DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Eksekutif</h1>
 
 <!-- KPI Cards -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
     <!-- Card PO Menunggu Penerimaan -->
     <a href="?page=laporan-penerimaan"
         class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
@@ -72,6 +76,21 @@ $barang_stok_sedikit = $stmt_stok_sedikit->fetchAll(PDO::FETCH_ASSOC);
                 <p class="text-gray-500 text-sm">Item Stok Kritis</p>
                 <p class="text-3xl font-bold text-gray-800"><?php echo $critical_stock_count; ?></p>
                 <p class="text-xs text-gray-400 mt-1">Stok < 30 unit</p>
+            </div>
+        </div>
+    </a>
+
+    <!-- Card Barang Melebihi Kapasitas -->
+    <a href="?page=laporan-stok"
+        class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
+        <div class="flex items-center">
+            <div class="bg-orange-100 text-orange-600 p-4 rounded-full">
+                <i class="fa-solid fa-boxes-packing fa-2x"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-gray-500 text-sm">Melebihi Kapasitas</p>
+                <p class="text-3xl font-bold text-gray-800"><?php echo $overstock_count; ?></p>
+                <p class="text-xs text-gray-400 mt-1">Stok > kapasitas maksimal</p>
             </div>
         </div>
     </a>
@@ -130,6 +149,55 @@ $barang_stok_sedikit = $stmt_stok_sedikit->fetchAll(PDO::FETCH_ASSOC);
                         <td colspan="5" class="px-6 py-4 text-center text-gray-500">
                             <i class="fa-solid fa-check-circle text-green-500 mr-2"></i>
                             Semua stok dalam kondisi aman
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tabel Stok Barang Melebihi Kapasitas -->
+<div class="bg-white p-6 rounded-lg shadow mb-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold text-gray-800">⚠️ Peringatan: Stok Melebihi Kapasitas</h2>
+        <span class="bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1 rounded-full">
+            Overstock
+        </span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full table-auto">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Barang</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Barang</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Stok</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Kapasitas</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Kelebihan</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <?php if (count($barang_overstock) > 0): ?>
+                    <?php foreach ($barang_overstock as $barang): ?>
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm"><?php echo htmlspecialchars($barang['id_barang']); ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium"><?php echo htmlspecialchars($barang['nama_barang']); ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600"><?php echo htmlspecialchars($barang['lokasi']); ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-bold text-red-600"><?php echo htmlspecialchars($barang['stok']); ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm"><?php echo htmlspecialchars($barang['stok_maksimal']); ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-semibold text-orange-600">+<?php echo (int)$barang['stok'] - (int)$barang['stok_maksimal']; ?></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <span class="bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">Overstock</span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            <i class="fa-solid fa-check-circle text-green-500 mr-2"></i>
+                            Semua stok tidak melebihi kapasitas
                         </td>
                     </tr>
                 <?php endif; ?>

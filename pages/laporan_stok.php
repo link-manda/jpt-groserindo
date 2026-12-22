@@ -39,6 +39,8 @@ $barang_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Merek</th>
                     <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Lokasi</th>
                     <th class="px-4 py-2 text-right text-sm font-semibold text-gray-700">Stok Saat Ini</th>
+                    <th class="px-4 py-2 text-right text-sm font-semibold text-gray-700">Kapasitas</th>
+                    <th class="px-4 py-2 text-center text-sm font-semibold text-gray-700">Status</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
@@ -51,6 +53,16 @@ $barang_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <td class="px-4 py-2"><?php echo htmlspecialchars($barang['merek']); ?></td>
                         <td class="px-4 py-2"><?php echo htmlspecialchars($barang['lokasi']); ?></td>
                         <td class="px-4 py-2 text-right font-bold"><?php echo htmlspecialchars($barang['stok']); ?></td>
+                        <td class="px-4 py-2 text-right"><?php echo htmlspecialchars($barang['stok_maksimal']); ?></td>
+                        <td class="px-4 py-2 text-center">
+                            <?php if ((int)$barang['stok'] > (int)$barang['stok_maksimal']): ?>
+                                <span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-semibold">Overstock</span>
+                            <?php elseif ((int)$barang['stok'] < 30): ?>
+                                <span class="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full text-xs font-semibold">Stok Kritis</span>
+                            <?php else: ?>
+                                <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-semibold">Normal</span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

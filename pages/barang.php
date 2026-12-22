@@ -128,7 +128,11 @@ $url_params = ['page' => 'barang', 'search' => $search, 'limit' => $limit, 'sort
             </td>
             <td class="px-6 py-4 whitespace-nowrap"><?php echo htmlspecialchars($barang['lokasi']); ?></td>
             <td class="px-6 py-4 whitespace-nowrap text-right font-semibold">
-                <?php echo htmlspecialchars($barang['stok']); ?></td>
+                <?php echo htmlspecialchars($barang['stok']); ?>
+                <?php if ((int)$barang['stok'] > (int)$barang['stok_maksimal']): ?>
+                <span class="ml-1 bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">Overstock</span>
+                <?php endif; ?>
+            </td>
             <td class="px-6 py-4 whitespace-nowrap">
                 <?php echo htmlspecialchars(!empty($barang['satuan']) ? $barang['satuan'] : 'PCS'); ?></td>
             <?php if ($can_view_price): ?>
@@ -143,6 +147,7 @@ $url_params = ['page' => 'barang', 'search' => $search, 'limit' => $limit, 'sort
                     data-merek="<?php echo htmlspecialchars($barang['merek']); ?>"
                     data-supplier="<?php echo htmlspecialchars($barang['id_supplier'] ?? ''); ?>"
                     data-stok="<?php echo htmlspecialchars($barang['stok']); ?>"
+                    data-kapasitas="<?php echo htmlspecialchars($barang['stok_maksimal']); ?>"
                     data-satuan="<?php echo htmlspecialchars(!empty($barang['satuan']) ? $barang['satuan'] : 'PCS'); ?>"
                     data-harga="<?php echo htmlspecialchars($barang['harga'] ?? '0'); ?>"
                     data-lokasi="<?php echo htmlspecialchars($barang['lokasi']); ?>">
@@ -272,10 +277,15 @@ $url_params = ['page' => 'barang', 'search' => $search, 'limit' => $limit, 'sort
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                     <div>
                         <label for="stok" class="block text-sm font-medium text-gray-700 mb-1">Stok</label>
-                        <input type="number" id="stok" name="stok"
+                        <input type="number" id="stok" name="stok" min="0"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div>
+                        <label for="stok_maksimal" class="block text-sm font-medium text-gray-700 mb-1">Kapasitas Maksimal</label>
+                        <input type="number" id="stok_maksimal" name="stok_maksimal" min="1" value="999"
                             class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
                     </div>
                     <div>

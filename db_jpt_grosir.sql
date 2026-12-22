@@ -35,6 +35,7 @@ CREATE TABLE `barang` (
   `harga` decimal(15,2) NOT NULL DEFAULT 0.00,
   `id_supplier` int(11) DEFAULT NULL,
   `stok` int(11) NOT NULL DEFAULT 0,
+  `stok_maksimal` int(11) NOT NULL DEFAULT 999,
   `lokasi` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

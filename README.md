@@ -21,7 +21,7 @@ mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_jpt_grosir CHARACTER SET utf8
 mysql -u root db_jpt_grosir < db_jpt_grosir.sql
 ```
 
-Dump `db_jpt_grosir.sql` sudah mencakup seluruh migrasi (`db_migration_satuan.sql`, `db_migration_harga.sql`, `db_migration_roles_supplier.sql`), jadi migrasi tidak perlu dijalankan ulang.
+Dump `db_jpt_grosir.sql` sudah mencakup seluruh migrasi (`db_migration_satuan.sql`, `db_migration_harga.sql`, `db_migration_roles_supplier.sql`, `db_migration_password_reset.sql`, `db_migration_stok_maksimal.sql`), jadi migrasi tidak perlu dijalankan ulang.
 
 Konfigurasi database ada di `config/database.php` dan dapat dioverride lewat environment variable:
 
@@ -73,6 +73,15 @@ Halaman login memiliki fitur **Lupa password?** (`forgot_password.php` dan `rese
 - Untuk database lama, jalankan migrasi:
   `mysql -u root db_jpt_grosir < db_migration_password_reset.sql`
 - Email pengguna dapat diubah Administrator IT di menu **Manajemen Pengguna**.
+
+## Peringatan Stok Melebihi Kapasitas
+
+- Setiap barang memiliki kolom `stok_maksimal` (default `999`) yang dapat diubah pada form Manajemen Barang.
+- Jika `stok > stok_maksimal`, dashboard menampilkan kartu **Melebihi Kapasitas** dan tabel daftar barang overstock; daftar barang dan laporan stok juga memberi badge **Overstock**.
+- Saat approval Barang Masuk atau simpan barang membuat stok melebihi kapasitas, muncul notifikasi peringatan.
+- Untuk database lama, jalankan migrasi:
+  `mysql -u root db_jpt_grosir < db_migration_stok_maksimal.sql`
+- Seeder data dummy mengatur kapasitas `JB0034` menjadi `800` agar dashboard langsung menampilkan contoh overstock.
 
 ## Seeder Data Dummy
 
