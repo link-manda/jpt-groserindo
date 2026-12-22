@@ -2,6 +2,12 @@
 // File: download_template.php
 // Menyediakan file template .xlsx untuk diunduh pengguna.
 
+session_start();
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Purchasing'], true)) {
+    http_response_code(403);
+    exit('Akses ditolak.');
+}
+
 // Memuat autoloader dari Composer
 require 'vendor/autoload.php';
 

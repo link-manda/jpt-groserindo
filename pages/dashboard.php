@@ -29,6 +29,12 @@ $barang_stok_sedikit = $stmt_stok_sedikit->fetchAll(PDO::FETCH_ASSOC);
 // Data barang melebihi kapasitas maksimal
 $overstock_count = (int) $pdo->query("SELECT COUNT(*) FROM barang WHERE stok > stok_maksimal")->fetchColumn();
 $barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal ORDER BY (stok - stok_maksimal) DESC, stok DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
+
+// Tautan kartu menyesuaikan halaman yang boleh diakses tiap role
+$role = $_SESSION['role'] ?? '';
+$link_po_penerimaan = $role === 'Direktur' ? '?page=laporan-penerimaan' : ($role === 'Staf Gudang' ? '?page=delivery-order' : '?page=purchase-order');
+$link_po = $role === 'Direktur' ? '?page=laporan-po' : '?page=purchase-order';
+$link_stok = $role === 'Direktur' ? '?page=laporan-stok' : '?page=barang';
 ?>
 
 <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Eksekutif</h1>
@@ -36,7 +42,7 @@ $barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal
 <!-- KPI Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
     <!-- Card PO Menunggu Penerimaan -->
-    <a href="?page=laporan-penerimaan"
+    <a href="<?php echo $link_po_penerimaan; ?>"
         class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
         <div class="flex items-center">
             <div class="bg-yellow-100 text-yellow-600 p-4 rounded-full">
@@ -51,7 +57,7 @@ $barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal
     </a>
 
     <!-- Card PO Bulan Ini -->
-    <a href="?page=laporan-po"
+    <a href="<?php echo $link_po; ?>"
         class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
         <div class="flex items-center">
             <div class="bg-blue-100 text-blue-600 p-4 rounded-full">
@@ -66,7 +72,7 @@ $barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal
     </a>
 
     <!-- Card Critical Stock Alert -->
-    <a href="?page=laporan-stok"
+    <a href="<?php echo $link_stok; ?>"
         class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
         <div class="flex items-center">
             <div class="bg-red-100 text-red-600 p-4 rounded-full">
@@ -81,7 +87,7 @@ $barang_overstock = $pdo->query("SELECT * FROM barang WHERE stok > stok_maksimal
     </a>
 
     <!-- Card Barang Melebihi Kapasitas -->
-    <a href="?page=laporan-stok"
+    <a href="<?php echo $link_stok; ?>"
         class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer block">
         <div class="flex items-center">
             <div class="bg-orange-100 text-orange-600 p-4 rounded-full">

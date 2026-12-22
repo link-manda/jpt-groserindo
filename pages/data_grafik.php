@@ -8,8 +8,9 @@ require_once '../config/database.php';
 // Set header JSON
 header('Content-Type: application/json');
 
-// Pastikan user sudah login
-if (!isset($_SESSION['user_id'])) {
+// Pastikan user sudah login dan berhak melihat dashboard
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Purchasing', 'Staf Gudang'], true)) {
+    http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
     exit();
 }

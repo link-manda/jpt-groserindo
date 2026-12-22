@@ -1,7 +1,13 @@
 <?php
-require_once 'config/database.php';
-
+session_start();
 header('Content-Type: application/json');
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Purchasing', 'Staf Gudang'], true)) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit();
+}
+
+require_once 'config/database.php';
 
 $chart = $_GET['chart'] ?? '';
 

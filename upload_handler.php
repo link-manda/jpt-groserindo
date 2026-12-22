@@ -2,16 +2,21 @@
 // File: upload_handler.php
 // Menangani logika upload dan import file Excel.
 
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Purchasing'], true)) {
+    http_response_code(403);
+    exit('Akses ditolak.');
+}
+
 // Memuat autoloader dari Composer
 require 'vendor/autoload.php';
 require 'config/database.php';
 
 // Menggunakan class dari PhpSpreadsheet
 use PhpOffice\PhpSpreadsheet\IOFactory;
-
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
 
 if (isset($_FILES['excel_file']) && isset($_POST['import_type'])) {
     $import_type = $_POST['import_type'];

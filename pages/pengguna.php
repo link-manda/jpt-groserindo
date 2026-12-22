@@ -4,8 +4,8 @@
 
 require_once 'includes/table_helper.php';
 
-// Hanya bisa diakses oleh Supervisor -> Administrator IT
-if ($_SESSION['role'] !== 'Direktur' && $_SESSION['role'] !== 'Administrator IT') {
+// Hanya bisa diakses oleh Administrator IT
+if ($_SESSION['role'] !== 'Administrator IT') {
     echo "<h1 class='text-2xl font-bold text-red-600'>Akses Ditolak</h1>";
     echo "<p class='text-gray-600'>Anda tidak memiliki izin untuk mengakses halaman ini.</p>";
     return;

@@ -11,6 +11,17 @@ if (session_status() == PHP_SESSION_NONE) {
 // Membutuhkan koneksi database
 require_once 'database.php';
 
+// Controller tidak boleh dijalankan tanpa sesi login (termasuk akses langsung ke file ini)
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+function denyAccess(): void {
+    header('Location: index.php?page=unauthorized');
+    exit();
+}
+
 // ===== HELPER FUNCTIONS - PINDAHKAN KE ATAS =====
 // KIRIM NOTIFIKASI KE DIREKTUR (Helper Function)
 function sendApprovalNotification($pdo, $type, $reference_id, $title, $message) {
@@ -83,6 +94,9 @@ function overstockWarning(PDO $pdo, array $idBarang = []): string {
 
 // === HANDLER APPROVAL VIA POST (EARLY, AGAR TIDAK TERLEWAT) ===
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['workflow_action'])) {
+    if (($_SESSION['role'] ?? '') !== 'Direktur') {
+        denyAccess();
+    }
     $action = $_POST['workflow_action']; // approve | decline
     $type = $_POST['workflow_type'];     // po | bm | bk
     $id = (int)$_POST['workflow_id'];
@@ -245,6 +259,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     // --- AKSI UNTUK MANAJEMEN BARANG ---
     if ($page === 'barang') {
+        $role = $_SESSION['role'] ?? '';
+        $allowed_action = ($action === 'tambah' && in_array($role, ['Direktur', 'Staf Purchasing'], true))
+            || ($action === 'edit' && $role === 'Direktur');
+        if (!$allowed_action) {
+            denyAccess();
+        }
+
         $id_barang = $_POST['id_barang'];
         $nama_barang = $_POST['nama_barang'];
         $merek = $_POST['merek'];
@@ -381,6 +402,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     // --- AKSI UNTUK MANAJEMEN PENGGUNA ---
     if ($page === 'pengguna') {
+        if ($_SESSION['role'] !== 'Administrator IT') {
+            denyAccess();
+        }
         if ($_SESSION['role'] === 'Administrator IT') {
             $nama_lengkap = $_POST['nama_lengkap'];
             $username = $_POST['username'];
@@ -427,6 +451,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     // --- AKSI UNTUK PURCHASE ORDER ---
     if ($page === 'purchase-order') {
+        if (!in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Purchasing'], true)) {
+            denyAccess();
+        }
         if ($action === 'buat_po') {
             $kode_po = $_POST['kode_po'];
             $tanggal_po = $_POST['tanggal_po'];
@@ -487,6 +514,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     // --- AKSI UNTUK DELIVERY ORDER (PENERIMAAN BARANG) ---
     if ($page === 'delivery-order') {
+        if (!in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Gudang'], true)) {
+            denyAccess();
+        }
         if ($action === 'proses_penerimaan') {
             $id_po = $_POST['id_po'];
             $tanggal_terima = $_POST['tanggal_terima'] ?? date('Y-m-d');
@@ -559,6 +589,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // --- AKSI UNTUK MANAJEMEN SUPPLIER ---
     if ($page === 'supplier') {
         $can_manage = ($_SESSION['role'] === 'Direktur' || $_SESSION['role'] === 'Staf Purchasing');
+        if (!$can_manage) {
+            denyAccess();
+        }
         if ($can_manage) {
             $nama_supplier = $_POST['nama_supplier'];
             $alamat = $_POST['alamat'];
@@ -583,6 +616,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     // ---AKSI UNTUK BARANG KELUAR ---
 if ($page === 'barang-keluar') {
+    if (!in_array($_SESSION['role'] ?? '', ['Direktur', 'Staf Gudang'], true)) {
+        denyAccess();
+    }
     if ($action === 'buat_transaksi_keluar') {
         $tanggal_bk = $_POST['tanggal_bk'];
         $catatan = $_POST['catatan'];

@@ -5,14 +5,14 @@
 // Memulai session
 session_start();
 
-// Memanggil controller untuk menangani semua aksi form SEBELUM output HTML
-require_once 'config/controller.php';
-
-// Memeriksa apakah pengguna sudah login. Jika belum, arahkan ke halaman login.
+// Wajib login sebelum controller/aksi apa pun dijalankan
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
+
+// Memanggil controller untuk menangani semua aksi form SEBELUM output HTML
+require_once 'config/controller.php';
 
 // Fungsi untuk mendapatkan halaman default berdasarkan role
 function get_default_page($role)
@@ -29,17 +29,34 @@ function get_default_page($role)
     }
 }
 
+// Peta hak akses halaman berdasarkan role (satu sumber otorisasi route)
+$page_roles = [
+    'dashboard' => ['Direktur', 'Staf Purchasing', 'Staf Gudang'],
+    'approval-dashboard' => ['Direktur'],
+    'barang' => ['Direktur', 'Staf Purchasing', 'Staf Gudang'],
+    'supplier' => ['Direktur', 'Staf Purchasing'],
+    'purchase-order' => ['Direktur', 'Staf Purchasing'],
+    'po-detail' => ['Direktur', 'Staf Purchasing'],
+    'delivery-order' => ['Direktur', 'Staf Gudang'],
+    'bm-detail' => ['Direktur', 'Staf Gudang'],
+    'barang-keluar' => ['Direktur', 'Staf Gudang'],
+    'bk-detail' => ['Direktur', 'Staf Gudang'],
+    'laporan' => ['Direktur'],
+    'laporan-stok' => ['Direktur'],
+    'laporan-po' => ['Direktur'],
+    'laporan-penerimaan' => ['Direktur'],
+    'laporan-barang-keluar' => ['Direktur'],
+    'pengguna' => ['Administrator IT'],
+    'unauthorized' => ['Direktur', 'Staf Purchasing', 'Staf Gudang', 'Administrator IT'],
+];
+
 // Mengambil halaman aktif saat ini dari URL
 $page = isset($_GET['page']) ? $_GET['page'] : get_default_page($_SESSION['role']);
 
-// Validasi role untuk halaman dashboard
-if ($page == 'dashboard') {
-    $allowed_roles = ['Direktur', 'Staf Purchasing', 'Staf Gudang'];
-    if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], $allowed_roles)) {
-        // Redirect ke halaman utama atau tampilkan error
-        header("Location: index.php?page=unauthorized");
-        exit();
-    }
+// Tolak akses halaman yang bukan hak role pengguna
+if (isset($page_roles[$page]) && !in_array($_SESSION['role'], $page_roles[$page], true)) {
+    header("Location: index.php?page=unauthorized");
+    exit();
 }
 
 // Memasukkan file koneksi database
@@ -74,8 +91,8 @@ $page_title = ucwords(str_replace('-', ' ', $page));
             <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
                 <div id="page-content" class="container mx-auto">
                     <?php
-                    // Logika routing sederhana
-                    $allowed_pages = ['dashboard', 'barang', 'supplier', 'purchase-order', 'po-detail', 'delivery-order', 'barang-keluar', 'bk-detail', 'laporan', 'laporan-stok', 'laporan-po', 'laporan-penerimaan', 'laporan-barang-keluar', 'pengguna', 'approval-dashboard', 'bm-detail', 'unauthorized'];
+                    // Logika routing sederhana (allowlist diambil dari peta role di atas)
+                    $allowed_pages = array_keys($page_roles);
 
                     if (in_array($page, $allowed_pages)) {
                         $page_file = "pages/" . str_replace('-', '_', $page) . ".php";
