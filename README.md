@@ -1,0 +1,81 @@
+# Sistem Informasi Manajemen Gudang PT. Jaya Pratama Groserindo
+
+Aplikasi web PHP native untuk mengelola master barang, supplier, purchase order, barang masuk, barang keluar, approval Direktur, notifikasi, dan laporan. Proyek ini merupakan proyek tugas akhir.
+
+## Kebutuhan
+
+- PHP **8.3 / 8.4** dengan ekstensi `pdo_mysql`, `zip`, `gd`, `mbstring` (PhpSpreadsheet 1.30.1 yang terkunci di `composer.lock` belum mendukung PHP 8.5+)
+- MySQL / MariaDB
+- Composer
+- Node.js + npm
+
+## Setup
+
+```bash
+# 1. Install dependency PHP & JS
+composer install
+npm install
+
+# 2. Buat database dan import skema + data awal
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_jpt_grosir CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root db_jpt_grosir < db_jpt_grosir.sql
+```
+
+Dump `db_jpt_grosir.sql` sudah mencakup seluruh migrasi (`db_migration_satuan.sql`, `db_migration_harga.sql`, `db_migration_roles_supplier.sql`), jadi migrasi tidak perlu dijalankan ulang.
+
+Konfigurasi database ada di `config/database.php` dan dapat dioverride lewat environment variable:
+
+| Variable | Default |
+| --- | --- |
+| `DB_HOST` | `127.0.0.1` |
+| `DB_NAME` | `db_jpt_grosir` |
+| `DB_USER` | `root` |
+| `DB_PASS` | *(kosong)* |
+
+Contoh untuk kredensial berbeda:
+
+```bash
+DB_USER=root DB_PASS=root php -S 127.0.0.1:8000
+```
+
+## Menjalankan
+
+```bash
+# Gunakan PHP 8.3/8.4 (contoh path Homebrew)
+/opt/homebrew/opt/php@8.3/bin/php -S 127.0.0.1:8000
+```
+
+Buka http://127.0.0.1:8000/login.php.
+
+### Akun demo
+
+| Username | Password | Role |
+| --- | --- | --- |
+| `direktur` | `password` | Direktur |
+| `purchasing` | `password` | Staf Purchasing |
+| `gudang` | `password` | Staf Gudang |
+| `adminit` | *(hash khusus di dump)* | Administrator IT |
+
+## Build CSS
+
+`src/output.css` sudah tersedia. Jika mengubah kelas Tailwind, rebuild dengan:
+
+```bash
+npm run build:css
+```
+
+## Perintah lain
+
+```bash
+# Cek sintaks PHP
+find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+```
+
+## Struktur singkat
+
+- `index.php` — router halaman berbasis `?page=` (allowlist)
+- `config/controller.php` — pusat aksi POST/GET mutasi (CRUD, approval, delete)
+- `pages/*.php` — tampilan dan query per halaman
+- `includes/` — header, sidebar, footer, helper tabel
+- `docs/` — dokumentasi DFD Level 0/1 dan ERD
+- `db_jpt_grosir.sql` + `db_migration_*.sql` — skema dan data awal

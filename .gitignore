@@ -1,0 +1,10 @@
+# Dependencies (install with composer install / npm install)
+/vendor/
+/node_modules/
+
+# Environment & local files
+/.env
+.DS_Store
+
+# Logs & uploads runtime (keep sample uploads/barang tracked if needed)
+*.log
