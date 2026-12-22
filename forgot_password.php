@@ -37,10 +37,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $safeName = htmlspecialchars($user['nama_lengkap'], ENT_QUOTES, 'UTF-8');
                 $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
-                $html = "<p>Halo {$safeName},</p>"
-                    . "<p>Kami menerima permintaan reset password untuk akun Anda.</p>"
-                    . "<p><a href=\"{$safeLink}\">Reset Password</a></p>"
-                    . "<p>Tautan ini berlaku selama 60 menit dan hanya bisa digunakan sekali. Abaikan email ini jika Anda tidak memintanya.</p>";
+                $year = date('Y');
+                $html = <<<HTML
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+</head>
+<body style="margin:0;padding:24px 12px;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;border-collapse:collapse;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+                    <tr>
+                        <td style="background-color:#2563eb;padding:28px 32px;color:#ffffff;">
+                            <h1 style="margin:0;font-size:20px;line-height:1.4;font-weight:700;">PT. Jaya Pratama Groserindo</h1>
+                            <p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#dbeafe;">Sistem Informasi Manajemen Stok &amp; Pemesanan</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:32px;">
+                            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Halo, <strong>{$safeName}</strong></p>
+                            <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4b5563;">Kami menerima permintaan untuk mengatur ulang password akun Anda. Klik tombol di bawah ini untuk membuat password baru.</p>
+                            <table role="presentation" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 auto 24px;">
+                                <tr>
+                                    <td align="center" style="border-radius:8px;background-color:#2563eb;">
+                                        <a href="{$safeLink}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Reset Password</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#6b7280;">Jika tombol tidak berfungsi, salin dan buka tautan berikut di browser Anda:</p>
+                            <p style="margin:0 0 24px;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{$safeLink}" target="_blank" style="color:#2563eb;">{$safeLink}</a></p>
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:#eff6ff;border-left:4px solid #3b82f6;border-radius:6px;">
+                                <tr>
+                                    <td style="padding:14px 16px;font-size:13px;line-height:1.6;color:#1e40af;">
+                                        Tautan ini berlaku selama <strong>60 menit</strong> dan hanya dapat digunakan <strong>satu kali</strong>.
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#4b5563;">Jika Anda tidak meminta reset password, abaikan email ini. Password Anda tidak akan berubah.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:20px 32px;background-color:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+                            Email ini dikirim otomatis oleh Sistem Informasi JPT Groserindo. Jangan balas email ini.<br>&copy; {$year} PT. Jaya Pratama Groserindo
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+HTML;
 
                 try {
                     send_mail($email, 'Reset Password - Sistem Informasi JPT Groserindo', $html);
