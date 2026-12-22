@@ -96,6 +96,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php if ($error_message): ?>
                     <p class="text-red-500 text-sm mt-4 text-center"><?php echo $error_message; ?></p>
                 <?php endif; ?>
+                <?php if (isset($_GET['reset']) && $_GET['reset'] === '1'): ?>
+                    <p class="text-green-600 text-sm mt-4 text-center">Password berhasil diubah. Silakan login dengan password baru.</p>
+                <?php endif; ?>
+                <p class="text-sm mt-4 text-center">
+                    <a href="forgot_password.php" class="text-blue-600 hover:underline">Lupa password?</a>
+                </p>
             </form>
         </div>
     </div>

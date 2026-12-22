@@ -49,12 +49,30 @@ Buka http://127.0.0.1:8000/login.php.
 
 ### Akun demo
 
-| Username | Password | Role |
-| --- | --- | --- |
-| `direktur` | `password` | Direktur |
-| `purchasing` | `password` | Staf Purchasing |
-| `gudang` | `password` | Staf Gudang |
-| `adminit` | *(hash khusus di dump)* | Administrator IT |
+| Username | Password | Email | Role |
+| --- | --- | --- | --- |
+| `direktur` | `password` | `direktur@jpt-groserindo.local` | Direktur |
+| `purchasing` | `password` | `purchasing@jpt-groserindo.local` | Staf Purchasing |
+| `gudang` | `password` | `gudang@jpt-groserindo.local` | Staf Gudang |
+| `adminit` | *(hash khusus di dump)* | `adminit@jpt-groserindo.local` | Administrator IT |
+
+## Lupa Password (Mailpit)
+
+Halaman login memiliki fitur **Lupa password?** (`forgot_password.php` dan `reset_password.php`). Email tautan reset dikirim lewat SMTP Mailpit dengan konfigurasi default:
+
+| Variable | Default |
+| --- | --- |
+| `MAIL_HOST` | `127.0.0.1` |
+| `MAIL_PORT` | `1025` |
+| `MAIL_FROM` | `no-reply@jpt-groserindo.local` |
+| `APP_URL` | otomatis dari host request (mis. `http://127.0.0.1:8000`) |
+
+- UI Mailpit: http://127.0.0.1:8025
+- Tautan reset berlaku 60 menit, sekali pakai, dan token disimpan dalam bentuk hash SHA-256.
+- Maksimal 3 permintaan reset per akun dalam 15 menit.
+- Untuk database lama, jalankan migrasi:
+  `mysql -u root db_jpt_grosir < db_migration_password_reset.sql`
+- Email pengguna dapat diubah Administrator IT di menu **Manajemen Pengguna**.
 
 ## Seeder Data Dummy
 

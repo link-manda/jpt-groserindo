@@ -337,29 +337,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if ($_SESSION['role'] === 'Administrator IT') {
             $nama_lengkap = $_POST['nama_lengkap'];
             $username = $_POST['username'];
+            $email = strtolower(trim($_POST['email'] ?? ''));
             $role = $_POST['role'];
             $password = $_POST['password'];
 
-            if ($action === 'tambah') {
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                $sql = "INSERT INTO users (nama_lengkap, username, password, role) VALUES (?, ?, ?, ?)";
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute([$nama_lengkap, $username, $hashed_password, $role]);
-                $_SESSION['notification'] = ['type' => 'success', 'message' => 'Pengguna baru berhasil ditambahkan.'];
-            } elseif ($action === 'edit') {
-                $id_user = $_POST['id_user'];
-                if (!empty($password)) {
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $_SESSION['notification'] = ['type' => 'error', 'message' => 'Format email tidak valid.'];
+                header("Location: index.php?page=pengguna");
+                exit();
+            }
+
+            try {
+                if ($action === 'tambah') {
                     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                    $sql = "UPDATE users SET nama_lengkap = ?, username = ?, role = ?, password = ? WHERE id_user = ?";
+                    $sql = "INSERT INTO users (nama_lengkap, username, email, password, role) VALUES (?, ?, ?, ?, ?)";
                     $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$nama_lengkap, $username, $role, $hashed_password, $id_user]);
-                    $_SESSION['notification'] = ['type' => 'success', 'message' => 'Data pengguna berhasil diperbarui.'];
-                } else {
-                    $sql = "UPDATE users SET nama_lengkap = ?, username = ?, role = ? WHERE id_user = ?";
-                    $stmt = $pdo->prepare($sql);
-                    $stmt->execute([$nama_lengkap, $username, $role, $id_user]);
+                    $stmt->execute([$nama_lengkap, $username, $email, $hashed_password, $role]);
+                    $_SESSION['notification'] = ['type' => 'success', 'message' => 'Pengguna baru berhasil ditambahkan.'];
+                } elseif ($action === 'edit') {
+                    $id_user = $_POST['id_user'];
+                    if (!empty($password)) {
+                        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+                        $sql = "UPDATE users SET nama_lengkap = ?, username = ?, email = ?, role = ?, password = ? WHERE id_user = ?";
+                        $stmt = $pdo->prepare($sql);
+                        $stmt->execute([$nama_lengkap, $username, $email, $role, $hashed_password, $id_user]);
+                    } else {
+                        $sql = "UPDATE users SET nama_lengkap = ?, username = ?, email = ?, role = ? WHERE id_user = ?";
+                        $stmt = $pdo->prepare($sql);
+                        $stmt->execute([$nama_lengkap, $username, $email, $role, $id_user]);
+                    }
+                    $pdo->prepare("UPDATE password_resets SET used_at = NOW() WHERE id_user = ? AND used_at IS NULL")->execute([$id_user]);
                     $_SESSION['notification'] = ['type' => 'success', 'message' => 'Data pengguna berhasil diperbarui.'];
                 }
+            } catch (PDOException $e) {
+                $_SESSION['notification'] = ['type' => 'error', 'message' => 'Gagal menyimpan pengguna. Username atau email mungkin sudah digunakan.'];
             }
         }
         // Redirect kembali ke halaman pengguna

@@ -122,6 +122,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const id = button.dataset.id;
         const nama = button.dataset.nama;
         const username = button.dataset.username;
+        const email = button.dataset.email;
         const role = button.dataset.role;
 
         modalTitle.textContent = "Edit Data Pengguna";
@@ -129,6 +130,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("id_user").value = id;
         document.getElementById("nama_lengkap").value = nama;
         document.getElementById("username").value = username;
+        document.getElementById("email").value = email || "";
         document.getElementById("role").value = role;
 
         passwordHelp.classList.remove("hidden"); // Tampilkan teks bantuan

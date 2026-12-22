@@ -204,6 +204,20 @@ CREATE TABLE `notifications` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `token_hash` char(64) NOT NULL,
+  `id_user` int(11) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `po_details`
 --
 
@@ -277,6 +291,7 @@ CREATE TABLE `users` (
   `id_user` int(11) NOT NULL,
   `nama_lengkap` varchar(255) NOT NULL,
   `username` varchar(100) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `role` enum('Direktur','Administrator IT','Staf Purchasing','Staf Gudang') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -285,11 +300,11 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id_user`, `nama_lengkap`, `username`, `password`, `role`) VALUES
-(1, 'Direktur', 'direktur', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Direktur'),
-(2, 'Angga Juliana', 'purchasing', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Staf Purchasing'),
-(3, 'Riska', 'gudang', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Staf Gudang'),
-(4, 'Krisna', 'adminit', '$2y$10$LKOAydjt2p9FslW0snq5kehrw5yz5aqsmZX/s.N8wKlOhqLc5m8IK', 'Administrator IT');
+INSERT INTO `users` (`id_user`, `nama_lengkap`, `username`, `email`, `password`, `role`) VALUES
+(1, 'Direktur', 'direktur', 'direktur@jpt-groserindo.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Direktur'),
+(2, 'Angga Juliana', 'purchasing', 'purchasing@jpt-groserindo.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Staf Purchasing'),
+(3, 'Riska', 'gudang', 'gudang@jpt-groserindo.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Staf Gudang'),
+(4, 'Krisna', 'adminit', 'adminit@jpt-groserindo.local', '$2y$10$LKOAydjt2p9FslW0snq5kehrw5yz5aqsmZX/s.N8wKlOhqLc5m8IK', 'Administrator IT');
 
 --
 -- Indexes for dumped tables
@@ -362,6 +377,13 @@ ALTER TABLE `notifications`
   ADD KEY `id_user_target` (`id_user_target`);
 
 --
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD PRIMARY KEY (`token_hash`),
+  ADD KEY `idx_password_resets_user_created` (`id_user`, `created_at`);
+
+--
 -- Indexes for table `po_details`
 --
 ALTER TABLE `po_details`
@@ -390,7 +412,8 @@ ALTER TABLE `suppliers`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id_user`),
-  ADD UNIQUE KEY `username` (`username`);
+  ADD UNIQUE KEY `username` (`username`),
+  ADD UNIQUE KEY `uq_users_email` (`email`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -520,6 +543,12 @@ ALTER TABLE `gambar_barang`
 --
 ALTER TABLE `notifications`
   ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`id_user_target`) REFERENCES `users` (`id_user`);
+
+--
+-- Constraints for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD CONSTRAINT `fk_password_resets_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `po_details`

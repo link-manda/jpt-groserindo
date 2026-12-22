@@ -16,7 +16,7 @@ $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 15;
 $page = isset($_GET['p']) ? (int)$_GET['p'] : 1;
 $offset = ($page - 1) * $limit;
 
-$sort_columns = ['nama_lengkap', 'username', 'role'];
+$sort_columns = ['nama_lengkap', 'username', 'email', 'role'];
 $sort_by = isset($_GET['sort']) && in_array($_GET['sort'], $sort_columns) ? $_GET['sort'] : 'nama_lengkap';
 $order = isset($_GET['order']) && strtolower($_GET['order']) == 'desc' ? 'DESC' : 'ASC';
 
@@ -26,9 +26,9 @@ $search = isset($_GET['search']) ? $_GET['search'] : '';
 $sql_base = "FROM users";
 $params = [];
 if (!empty($search)) {
-    $sql_base .= " WHERE (nama_lengkap LIKE ? OR username LIKE ?)";
+    $sql_base .= " WHERE (nama_lengkap LIKE ? OR username LIKE ? OR email LIKE ?)";
     $search_param = "%{$search}%";
-    $params = [$search_param, $search_param];
+    $params = [$search_param, $search_param, $search_param];
 }
 
 $count_sql = "SELECT COUNT(*) " . $sql_base;
@@ -61,6 +61,7 @@ $url_params = ['page' => 'pengguna', 'search' => $search, 'limit' => $limit, 'so
             <tr>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><?php generate_sort_link('nama_lengkap', 'Nama Lengkap', $url_params); ?></th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><?php generate_sort_link('username', 'Username', $url_params); ?></th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><?php generate_sort_link('email', 'Email', $url_params); ?></th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><?php generate_sort_link('role', 'Role', $url_params); ?></th>
                 <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
             </tr>
@@ -70,12 +71,14 @@ $url_params = ['page' => 'pengguna', 'search' => $search, 'limit' => $limit, 'so
                 <tr>
                     <td class="px-6 py-4 whitespace-nowrap font-medium"><?php echo htmlspecialchars($user['nama_lengkap']); ?></td>
                     <td class="px-6 py-4 whitespace-nowrap"><?php echo htmlspecialchars($user['username']); ?></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><?php echo htmlspecialchars($user['email'] ?? '-'); ?></td>
                     <td class="px-6 py-4 whitespace-nowrap"><?php echo htmlspecialchars($user['role']); ?></td>
                     <td class="px-6 py-4 whitespace-nowrap text-center">
                         <button class="btn-edit-pengguna text-blue-500 hover:text-blue-700 mr-3"
                             data-id="<?php echo $user['id_user']; ?>"
                             data-nama="<?php echo htmlspecialchars($user['nama_lengkap']); ?>"
                             data-username="<?php echo htmlspecialchars($user['username']); ?>"
+                            data-email="<?php echo htmlspecialchars($user['email'] ?? ''); ?>"
                             data-role="<?php echo $user['role']; ?>">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
@@ -121,6 +124,10 @@ $url_params = ['page' => 'pengguna', 'search' => $search, 'limit' => $limit, 'so
                 <div class="mb-4">
                     <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
                     <input type="text" id="username" name="username" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="email" name="email" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
                 </div>
                 <div class="mb-4">
                     <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
