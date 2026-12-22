@@ -23,12 +23,13 @@ try {
             // Data tren pembelian 12 bulan terakhir
             $sql = "
                 SELECT 
+                    DATE_FORMAT(tanggal_po, '%Y-%m') as periode,
                     DATE_FORMAT(tanggal_po, '%b %Y') as bulan,
                     COUNT(*) as jumlah_po
                 FROM purchase_orders
                 WHERE tanggal_po >= DATE_SUB(CURRENT_DATE, INTERVAL 12 MONTH)
-                GROUP BY DATE_FORMAT(tanggal_po, '%Y-%m')
-                ORDER BY DATE_FORMAT(tanggal_po, '%Y-%m') ASC
+                GROUP BY DATE_FORMAT(tanggal_po, '%Y-%m'), DATE_FORMAT(tanggal_po, '%b %Y')
+                ORDER BY periode ASC
             ";
             
             $stmt = $pdo->query($sql);

@@ -56,6 +56,25 @@ Buka http://127.0.0.1:8000/login.php.
 | `gudang` | `password` | Staf Gudang |
 | `adminit` | *(hash khusus di dump)* | Administrator IT |
 
+## Seeder Data Dummy
+
+Untuk mengisi dashboard dan seluruh halaman laporan dengan data dummy yang konsisten (PO 12 bulan terakhir, penerimaan barang, barang keluar, approval pending, notifikasi, dan stok kritis):
+
+```bash
+/opt/homebrew/opt/php@8.3/bin/php seeders/seed_all.php
+```
+
+Perintah tersebut aman dijalankan berulang kali: tabel transaksi dikosongkan, stok dikembalikan ke baseline `seeders/barang_stok_awal.json`, lalu seluruh seeder dijalankan ulang dalam satu transaksi.
+
+Modul seeder:
+
+- `seeders/seed_purchase_orders.php` — 45 PO tersebar 12 bulan dengan variasi status approval
+- `seeders/seed_barang_masuk.php` — penerimaan barang approved/pending + delivery order + update stok
+- `seeders/seed_barang_keluar.php` — pengeluaran barang approved/pending/declined + stok kritis
+- `seeders/seed_notifications.php` — notifikasi approval untuk Direktur dan Staf Gudang
+- `seeders/seed_all.php` — runner yang menjalankan semuanya berurutan
+- `seeders/bootstrap.php` — koneksi PDO dan helper bersama
+
 ## Build CSS
 
 `src/output.css` sudah tersedia. Jika mengubah kelas Tailwind, rebuild dengan:

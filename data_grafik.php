@@ -9,11 +9,13 @@ try {
     switch ($chart) {
         case 'tren_pembelian':
             $stmt = $pdo->query("
-                SELECT DATE_FORMAT(tanggal_po, '%b %Y') as bulan, COUNT(*) as total
+                SELECT DATE_FORMAT(tanggal_po, '%Y-%m') as periode,
+                       DATE_FORMAT(tanggal_po, '%b %Y') as bulan,
+                       COUNT(*) as total
                 FROM purchase_orders
                 WHERE tanggal_po >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
-                GROUP BY DATE_FORMAT(tanggal_po, '%Y-%m')
-                ORDER BY tanggal_po ASC
+                GROUP BY DATE_FORMAT(tanggal_po, '%Y-%m'), DATE_FORMAT(tanggal_po, '%b %Y')
+                ORDER BY periode ASC
             ");
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
             echo json_encode([
